@@ -19,6 +19,10 @@ function VideoPlayer() {
 
     function initVideo(video) {
         video.removeAttribute('controls');
+        // iOS Safari plays video full screen with native controls unless told to play inline.
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
 
         const wrapper = document.createElement('div');
         wrapper.className = 'video-player';
