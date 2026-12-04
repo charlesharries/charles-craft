@@ -370,6 +370,7 @@ hidden { display: none !important; }
 .align-start { align-items: flex-start; }
 .align-center { align-items: center; }
 .align-middle { vertical-align: middle; }
+.align-self-start { align-self: flex-start; }
 
 .highlight { color: var(--highlight); }
 
@@ -523,12 +524,11 @@ hidden { display: none !important; }
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    margin-left: calc(-1 * var(--cluster-spacing));
+    gap: var(--cluster-spacing)
 }
 
 .cluster > * {
     margin-left: var(--cluster-spacing);
-    margin-top: 0;
 }
 .cluster[data-size="sm"] { --cluster-spacing: var(--space-sm); }
 .cluster[data-size="2xs"] { --cluster-spacing: var(--space-2xs); }
@@ -791,8 +791,72 @@ dialog::backdrop {
 
 .social-logo { width: 25px; height: auto; }
 
+.listen_art {
+    flex: 0 0 auto;
+    width: var(--listen-art, 64px);
+    aspect-ratio: 1;
+    background-color: var(--accents);
+}
+
+.listen_art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.listen_meta { flex: 0 0 auto; margin-left: var(--space-sm); }
+
+.listen_strip {
+    --listen-art: 36px;
+
+    row-gap: var(--space-2xs);
+}
+
+.listen_strip .listen_art { cursor: help; }
+
+.listenchart {
+    /* --weeks, the number of columns the year came out as, is set on the
+       figure by the template. */
+    --weeks-shown: 26;
+
+    overflow: hidden;
+}
+
+/* A whole year's worth of columns is too fine to read on a phone, so the grid
+   is drawn wide enough for --weeks-shown of them to fill the figure and pulled
+   left until only the most recent are left in it. */
+.listenchart_grid {
+    display: block;
+    width: calc(100% * var(--weeks, 53) / var(--weeks-shown));
+    margin-left: calc(100% * (var(--weeks-shown) - var(--weeks, 53)) / var(--weeks-shown));
+}
+
+.listenchart_day { cursor: help; }
+.listenchart a .listenchart_day { cursor: pointer; }
+
+.listenchart a:hover .listenchart_day,
+.listenchart a:focus-visible .listenchart_day {
+    stroke: var(--text);
+    stroke-width: 1;
+}
+
+.listenchart_day[data-level="0"] { fill: var(--callout-background); }
+.listenchart_day[data-level="1"] { fill: hsla(var(--highlight-h), 100%, 50%, 0.25); }
+.listenchart_day[data-level="2"] { fill: hsla(var(--highlight-h), 100%, 50%, 0.5); }
+.listenchart_day[data-level="3"] { fill: hsla(var(--highlight-h), 100%, 50%, 0.75); }
+.listenchart_day[data-level="4"] { fill: var(--highlight); }
+
+.trackCount {
+    font-family: var(--font-sans);
+    background-color: var(--callout-background);
+    padding: 2px 6px;
+    border-radius: 2px;
+}
+
 @media screen and (min-width: 599px) {
     .md\:text-right { text-align: right; }
+
+    /* Room for the whole year without the boxes getting too small to tell apart. */
+    .listenchart_grid {
+        width: 100%;
+        margin-left: 0;
+    }
 }
 
 @media screen and (min-width: 769px) {
