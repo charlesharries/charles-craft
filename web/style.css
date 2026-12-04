@@ -527,9 +527,6 @@ hidden { display: none !important; }
     gap: var(--cluster-spacing)
 }
 
-.cluster > * {
-    margin-left: var(--cluster-spacing);
-}
 .cluster[data-size="sm"] { --cluster-spacing: var(--space-sm); }
 .cluster[data-size="2xs"] { --cluster-spacing: var(--space-2xs); }
 
