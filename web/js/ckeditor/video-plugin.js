@@ -82,7 +82,7 @@ class InsertVideo extends Plugin {
             model: 'videoBlock',
             view: (modelEl, { writer }) => {
                 const src = modelEl.getAttribute('src');
-                const attrs = { src };
+                const attrs = { src, playsinline: 'playsinline' };
                 const type = getMimeType(src);
                 if (type) attrs.type = type;
                 if (modelEl.getAttribute('controls')) attrs.controls = 'controls';
