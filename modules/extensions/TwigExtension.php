@@ -182,12 +182,25 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
 
             /** @var \DOMElement */
             $img = $node->firstElementChild;
-            if ($img && $img->nodeName === 'video' && !$img->getAttribute('type')) {
+            if ($img && $img->nodeName === 'video') {
                 $src = $img->getAttribute('src');
-                $ext = strtolower(pathinfo(parse_url($src, PHP_URL_PATH), PATHINFO_EXTENSION));
-                $mimeTypes = ['mov' => 'video/quicktime', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'm4v' => 'video/mp4'];
-                if (isset($mimeTypes[$ext])) {
-                    $img->setAttribute('type', $mimeTypes[$ext]);
+
+                if (!$img->getAttribute('type')) {
+                    $ext = strtolower(pathinfo(parse_url($src, PHP_URL_PATH), PATHINFO_EXTENSION));
+                    $mimeTypes = ['mov' => 'video/quicktime', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'm4v' => 'video/mp4'];
+                    if (isset($mimeTypes[$ext])) {
+                        $img->setAttribute('type', $mimeTypes[$ext]);
+                    }
+                }
+
+                // Show the first frame as a poster: load just enough of the video
+                // to render it, and nudge the start time past 0 so browsers that
+                // otherwise show a blank frame (notably iOS Safari) paint it.
+                if (!$img->getAttribute('poster')) {
+                    $img->setAttribute('preload', 'metadata');
+                    if ($src && !str_contains($src, '#')) {
+                        $img->setAttribute('src', $src . '#t=0.001');
+                    }
                 }
             }
             $widthAttr = $img?->attributes->getNamedItem("width");
