@@ -23,6 +23,9 @@ function VideoPlayer() {
         video.playsInline = true;
         video.setAttribute('playsinline', '');
         video.setAttribute('webkit-playsinline', '');
+        // Browsers only allow autoplay without a user gesture when muted.
+        video.muted = true;
+        video.defaultMuted = true;
 
         const wrapper = document.createElement('div');
         wrapper.className = 'video-player';
@@ -94,13 +97,18 @@ function VideoPlayer() {
         updatePlayIcon();
         updateMuteIcon();
 
-        observer = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting) {
-                video.play().catch(() => {});
-            } else {
+        // Autoplay once half the video is on screen. Tall (portrait) videos may
+        // never be half visible, so also count half the viewport being filled.
+        const thresholds = Array.from({ length: 21 }, (_, i) => i / 20);
+        observer = new IntersectionObserver(([entry]) => {
+            const visible = entry.intersectionRect.height;
+            const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds?.height ?? window.innerHeight) * 0.5;
+            if (entry.isIntersecting && visible >= needed) {
+                if (video.paused && !video.ended) video.play().catch(() => {});
+            } else if (!video.paused) {
                 video.pause();
             }
-        }, { threshold: 1.0 });
+        }, { threshold: thresholds });
 
         observer.observe(wrapper);
     }
