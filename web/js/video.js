@@ -100,11 +100,26 @@ function VideoPlayer() {
         // Autoplay once half the video is on screen. Tall (portrait) videos may
         // never be half visible, so also count half the viewport being filled.
         const thresholds = Array.from({ length: 21 }, (_, i) => i / 20);
+        let inView = false;
+
+        // Don't autoplay until the first frame has loaded. If the video is in view
+        // on page load, play() would otherwise run before the #t=0.001 start time
+        // is applied, and Safari's picture freezes while the clock keeps running.
+        function autoplay() {
+            if (!inView || !video.paused || video.ended) return;
+            if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+                video.addEventListener('loadeddata', autoplay, { once: true });
+                return;
+            }
+            video.play().catch(() => {});
+        }
+
         observer = new IntersectionObserver(([entry]) => {
             const visible = entry.intersectionRect.height;
             const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds?.height ?? window.innerHeight) * 0.5;
-            if (entry.isIntersecting && visible >= needed) {
-                if (video.paused && !video.ended) video.play().catch(() => {});
+            inView = entry.isIntersecting && visible >= needed;
+            if (inView) {
+                autoplay();
             } else if (!video.paused) {
                 video.pause();
             }
