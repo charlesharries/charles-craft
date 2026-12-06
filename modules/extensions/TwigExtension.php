@@ -214,6 +214,10 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
     {
         $src = $video->getAttribute('src');
 
+        // Autoplay is what makes iOS Safari fetch and show the first frame, and
+        // it only starts muted inline videos once they're on screen. video.js
+        // handles pausing and resuming as they scroll in and out of view.
+        $video->setAttribute('autoplay', '');
         $video->setAttribute('playsinline', '');
         $video->setAttribute('muted', '');
 
@@ -223,10 +227,5 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
         if (!$video->getAttribute('type') && isset($mimeTypes[$ext])) {
             $video->setAttribute('type', $mimeTypes[$ext]);
         }
-
-        // Use the first frame as the poster: preload just enough to show it, and
-        // start a fraction in, as iOS Safari otherwise shows a blank frame.
-        $video->setAttribute('preload', 'metadata');
-        $video->setAttribute('src', $src . '#t=0.001');
     }
 }
