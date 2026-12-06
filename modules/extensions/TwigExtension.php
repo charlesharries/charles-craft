@@ -183,33 +183,9 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
             /** @var \DOMElement */
             $img = $node->firstElementChild;
             if ($img && $img->nodeName === 'video') {
-                $src = $img->getAttribute('src');
-
-                // These must be present when the HTML is parsed: with preload set,
-                // iOS Safari starts loading straight away and decides then whether
-                // playback is inline, before video.js gets a chance to add them.
-                $img->setAttribute('playsinline', '');
-                $img->setAttribute('webkit-playsinline', '');
-                $img->setAttribute('muted', '');
-
-                if (!$img->getAttribute('type')) {
-                    $ext = strtolower(pathinfo(parse_url($src, PHP_URL_PATH), PATHINFO_EXTENSION));
-                    $mimeTypes = ['mov' => 'video/quicktime', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'm4v' => 'video/mp4'];
-                    if (isset($mimeTypes[$ext])) {
-                        $img->setAttribute('type', $mimeTypes[$ext]);
-                    }
-                }
-
-                // Show the first frame as a poster: load just enough of the video
-                // to render it, and nudge the start time past 0 so browsers that
-                // otherwise show a blank frame (notably iOS Safari) paint it.
-                if (!$img->getAttribute('poster')) {
-                    $img->setAttribute('preload', 'metadata');
-                    if ($src && !str_contains($src, '#')) {
-                        $img->setAttribute('src', $src . '#t=0.001');
-                    }
-                }
+                $this->prepareVideo($img);
             }
+
             $widthAttr = $img?->attributes->getNamedItem("width");
             $heightAttr = $img?->attributes->getNamedItem("height");
             if ($widthAttr && $heightAttr && (float) $heightAttr->nodeValue > 0) {
@@ -227,5 +203,30 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
         }
 
         return $dom->getHtml();
+    }
+
+    /**
+     * Attributes web/js/video.js relies on. They must be in the HTML rather than
+     * added by script: iOS Safari decides whether a video can play inline (and
+     * autoplay) when the page is parsed.
+     */
+    private function prepareVideo(\DOMElement $video): void
+    {
+        $src = $video->getAttribute('src');
+
+        $video->setAttribute('playsinline', '');
+        $video->setAttribute('muted', '');
+
+        // Safari won't load the file without a type.
+        $mimeTypes = ['mov' => 'video/quicktime', 'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg'];
+        $ext = strtolower(pathinfo(parse_url($src, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+        if (!$video->getAttribute('type') && isset($mimeTypes[$ext])) {
+            $video->setAttribute('type', $mimeTypes[$ext]);
+        }
+
+        // Use the first frame as the poster: preload just enough to show it, and
+        // start a fraction in, as iOS Safari otherwise shows a blank frame.
+        $video->setAttribute('preload', 'metadata');
+        $video->setAttribute('src', $src . '#t=0.001');
     }
 }

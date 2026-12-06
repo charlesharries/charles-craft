@@ -1,6 +1,4 @@
 function VideoPlayer() {
-    const videos = document.querySelectorAll('.content video');
-
     const icons = {
         play: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>',
         pause: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6"><path fill-rule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" clip-rule="evenodd" /></svg>',
@@ -10,110 +8,88 @@ function VideoPlayer() {
     };
 
     function formatTime(seconds) {
-        if (!isFinite(seconds) || seconds < 0) return '–';
-        seconds = Math.ceil(seconds);
-        const m = String(Math.floor(seconds / 60)).padStart(1, '0');
-        const s = String(seconds % 60).padStart(2, '0');
-        return `${m}:${s}`;
+        if (!isFinite(seconds)) return '–';
+        const s = Math.max(0, Math.ceil(seconds));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     }
 
     function initVideo(video) {
+        // The server renders the video muted, playsinline and preloading its first
+        // frame; all we do here is swap the native controls for our own.
         video.removeAttribute('controls');
-        // iOS Safari plays video full screen with native controls unless told to play inline.
-        video.playsInline = true;
-        video.setAttribute('playsinline', '');
-        video.setAttribute('webkit-playsinline', '');
-        // Browsers only allow autoplay without a user gesture when muted.
-        video.muted = true;
-        video.defaultMuted = true;
 
         const wrapper = document.createElement('div');
         wrapper.className = 'video-player';
         video.parentNode.insertBefore(wrapper, video);
-        wrapper.appendChild(video);
 
         const controls = document.createElement('div');
         controls.className = 'video-controls';
         controls.innerHTML = `
             <div class="video-controls_left">
-                <button class="video-play" aria-label="Play">${icons.play}</button>
+                <button class="video-play"></button>
                 <span class="video-time">–</span>
             </div>
             <div class="video-controls_right">
-                <button class="video-mute" aria-label="Mute">${icons.unmute}</button>
+                <button class="video-mute"></button>
             </div>
         `;
-        wrapper.appendChild(controls);
+        wrapper.append(video, controls);
 
         const playBtn = controls.querySelector('.video-play');
         const timeEl = controls.querySelector('.video-time');
         const muteBtn = controls.querySelector('.video-mute');
 
-        function updatePlayIcon() {
-            const ended = video.ended;
-            playBtn.innerHTML = ended ? icons.restart : (video.paused ? icons.play : icons.pause);
-            playBtn.setAttribute('aria-label', ended ? 'Restart' : (video.paused ? 'Play' : 'Pause'));
-        }
-        
-        // Confusingly, the mute/unmute should show the current state, as opposed to
-        // the play/pause, which does the opposite.
-        function updateMuteIcon() {
+        function render() {
+            // The play button shows the action; the mute button shows the current state.
+            const action = video.ended ? 'restart' : video.paused ? 'play' : 'pause';
+            playBtn.innerHTML = icons[action];
+            playBtn.setAttribute('aria-label', action[0].toUpperCase() + action.slice(1));
             muteBtn.innerHTML = video.muted ? icons.mute : icons.unmute;
             muteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
-        }
-
-        function updateTime() {
             timeEl.textContent = formatTime(video.duration - video.currentTime);
         }
 
-        let observer;
+        // Autoplay while at least half the video, or half the viewport, is covered:
+        // tall portrait videos may never be half visible.
+        let inView = false;
+        const observer = new IntersectionObserver(([entry]) => {
+            const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds.height) / 2;
+            inView = entry.isIntersecting && entry.intersectionRect.height >= needed;
+            if (inView) autoplay();
+            else video.pause();
+        }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+
+        // Wait for the first frame: playing any sooner freezes the picture in iOS Safari.
+        function autoplay() {
+            if (video.readyState < video.HAVE_CURRENT_DATA) {
+                video.addEventListener('loadeddata', autoplay, { once: true });
+            } else if (inView && video.paused && !video.ended) {
+                video.play().catch(() => {});
+            }
+        }
 
         function togglePlay() {
-            if (video.ended) {
-                video.currentTime = 0;
-                video.play();
-            } else if (video.paused) {
-                video.play();
+            if (video.paused) {
+                video.play(); // Restarts from the beginning if it has ended.
             } else {
-                observer?.disconnect();
+                observer.disconnect(); // The reader has taken over, so stop autoplaying.
                 video.pause();
             }
         }
 
         playBtn.addEventListener('click', togglePlay);
         video.addEventListener('click', togglePlay);
+        muteBtn.addEventListener('click', () => { video.muted = !video.muted; });
 
-        muteBtn.addEventListener('click', () => {
-            video.muted = !video.muted;
-            updateMuteIcon();
-        });
+        for (const event of ['play', 'pause', 'ended', 'volumechange', 'timeupdate', 'loadedmetadata']) {
+            video.addEventListener(event, render);
+        }
 
-        video.addEventListener('play', updatePlayIcon);
-        video.addEventListener('pause', updatePlayIcon);
-        video.addEventListener('ended', updatePlayIcon);
-        video.addEventListener('timeupdate', updateTime);
-        video.addEventListener('loadedmetadata', updateTime);
-
-        updatePlayIcon();
-        updateMuteIcon();
-
-        // Autoplay once half the video is on screen. Tall (portrait) videos may
-        // never be half visible, so also count half the viewport being filled.
-        const thresholds = Array.from({ length: 21 }, (_, i) => i / 20);
-        observer = new IntersectionObserver(([entry]) => {
-            const visible = entry.intersectionRect.height;
-            const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds?.height ?? window.innerHeight) * 0.5;
-            if (entry.isIntersecting && visible >= needed) {
-                if (video.paused && !video.ended) video.play().catch(() => {});
-            } else if (!video.paused) {
-                video.pause();
-            }
-        }, { threshold: thresholds });
-
+        render();
         observer.observe(wrapper);
     }
 
-    videos.forEach(initVideo);
+    document.querySelectorAll('.content video').forEach(initVideo);
 }
 
 VideoPlayer();
