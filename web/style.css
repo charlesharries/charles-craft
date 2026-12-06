@@ -117,6 +117,7 @@
     --font-2xl: clamp(1.95rem, 5.34vw + 0.62rem, 3.18rem); */
 
     --shadow: 0 4px 8px rgba(0 0 0 / 60%);
+    --shadow-inset: inset 0 2px 4px rgba(0 0 0 / 0.2);
 
     --space-2xs: 0.15rem;
     --space-xs: 0.25rem;
@@ -135,6 +136,7 @@ html.light {
     --muted: var(--darker);
 
     --shadow: 0 4px 8px rgba(0 0 0 / 15%);
+    --shadow-inset: inset 0 2px 6px rgba(0 0 0 / 30%), inset 0 0 2px rgba(0 0 0 / 20%);
 
     --highlight-h: 226;
     --highlight: hsla(var(--highlight-h), 100%, 50%, 0.99);
@@ -668,6 +670,26 @@ img:not(.no-lightbox) {
 .gallery,
 .gallery + * {
     margin-top: var(--space-lg);
+}
+
+/* Inset shadow so images look cut out of the page. An inset box-shadow on the
+   <img> itself is painted beneath the image, so overlay a pseudo-element on
+   the same grid cell instead, leaving the figcaption in the row below. */
+.gallery figure {
+    display: grid;
+}
+
+.gallery figure > :is(img, video, .video-player),
+.gallery figure::after {
+    grid-area: 1 / 1;
+}
+
+.gallery figure::after {
+    content: "";
+    position: relative; /* paint above the positioned .video-player */
+    border-radius: 3px;
+    box-shadow: var(--shadow-inset);
+    pointer-events: none;
 }
 
 /* https://jakub.kr/writing/details-that-make-interfaces-feel-better#add-outline-to-images */
