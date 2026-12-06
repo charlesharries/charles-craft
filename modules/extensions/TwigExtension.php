@@ -182,14 +182,10 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
 
             /** @var \DOMElement */
             $img = $node->firstElementChild;
-            if ($img && $img->nodeName === 'video' && !$img->getAttribute('type')) {
-                $src = $img->getAttribute('src');
-                $ext = strtolower(pathinfo(parse_url($src, PHP_URL_PATH), PATHINFO_EXTENSION));
-                $mimeTypes = ['mov' => 'video/quicktime', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'm4v' => 'video/mp4'];
-                if (isset($mimeTypes[$ext])) {
-                    $img->setAttribute('type', $mimeTypes[$ext]);
-                }
+            if ($img && $img->nodeName === 'video') {
+                $this->prepareVideo($img);
             }
+
             $widthAttr = $img?->attributes->getNamedItem("width");
             $heightAttr = $img?->attributes->getNamedItem("height");
             if ($widthAttr && $heightAttr && (float) $heightAttr->nodeValue > 0) {
@@ -207,5 +203,29 @@ class TwigExtension extends \Twig\Extension\AbstractExtension
         }
 
         return $dom->getHtml();
+    }
+
+    /**
+     * Attributes web/js/video.js relies on. They must be in the HTML rather than
+     * added by script: iOS Safari decides whether a video can play inline (and
+     * autoplay) when the page is parsed.
+     */
+    private function prepareVideo(\DOMElement $video): void
+    {
+        $src = $video->getAttribute('src');
+
+        // Autoplay is what makes iOS Safari fetch and show the first frame, and
+        // it only starts muted inline videos once they're on screen. video.js
+        // handles pausing and resuming as they scroll in and out of view.
+        $video->setAttribute('autoplay', '');
+        $video->setAttribute('playsinline', '');
+        $video->setAttribute('muted', '');
+
+        // Safari won't load the file without a type.
+        $mimeTypes = ['mov' => 'video/quicktime', 'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg'];
+        $ext = strtolower(pathinfo(parse_url($src, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+        if (!$video->getAttribute('type') && isset($mimeTypes[$ext])) {
+            $video->setAttribute('type', $mimeTypes[$ext]);
+        }
     }
 }
