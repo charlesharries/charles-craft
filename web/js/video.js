@@ -14,8 +14,8 @@ function VideoPlayer() {
     }
 
     function initVideo(video) {
-        // The server renders the video muted, playsinline and preloading its first
-        // frame; all we do here is swap the native controls for our own.
+        // The server renders the video autoplay, muted and playsinline; all we do
+        // here is swap the native controls for our own.
         video.removeAttribute('controls');
 
         const wrapper = document.createElement('div');
@@ -51,22 +51,13 @@ function VideoPlayer() {
 
         // Autoplay while at least half the video, or half the viewport, is covered:
         // tall portrait videos may never be half visible.
-        let inView = false;
         const observer = new IntersectionObserver(([entry]) => {
             const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds.height) / 2;
-            inView = entry.isIntersecting && entry.intersectionRect.height >= needed;
-            if (inView) autoplay();
-            else video.pause();
+            const inView = entry.isIntersecting && entry.intersectionRect.height >= needed;
+            if (inView && video.paused && !video.ended) video.play().catch(() => {});
+            // Leave paused videos alone: pausing one clears iOS's own autoplay-when-visible.
+            else if (!inView && !video.paused) video.pause();
         }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
-
-        // Wait for the first frame: playing any sooner freezes the picture in iOS Safari.
-        function autoplay() {
-            if (video.readyState < video.HAVE_CURRENT_DATA) {
-                video.addEventListener('loadeddata', autoplay, { once: true });
-            } else if (inView && video.paused && !video.ended) {
-                video.play().catch(() => {});
-            }
-        }
 
         function togglePlay() {
             if (video.paused) {
