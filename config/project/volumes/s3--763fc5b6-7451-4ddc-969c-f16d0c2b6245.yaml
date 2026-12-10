@@ -82,6 +82,7 @@ fieldLayouts:
 fs: s3
 handle: s3
 name: S3
+propagationMethod: custom
 sortOrder: 4
 subpath: ''
 titleTranslationKeyFormat: null

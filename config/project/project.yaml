@@ -1,6 +1,6 @@
 atproto:
   publicationUri: 'at://did:plc:swxoj3wjlwodcqs5ipmvgnug/site.standard.publication/3mnv7gbn3czno'
-dateModified: 1781970903
+dateModified: 1796421677
 elementSources:
   craft\elements\Entry:
     -
@@ -195,7 +195,7 @@ system:
   live: true
   name: 'Charles Harries'
   retryDuration: null
-  schemaVersion: 5.10.0.0
+  schemaVersion: 5.12.0.2
   timeZone: Europe/London
 users:
   allowPublicRegistration: false
