@@ -13,7 +13,7 @@ fieldLayouts:
             autocomplete: false
             autocorrect: true
             class: null
-            dateAdded: null
+            dateAdded: '2026-12-10T22:09:26+00:00'
             disabled: false
             elementCondition: null
             id: null
@@ -37,13 +37,13 @@ fieldLayouts:
             warning: null
             width: 100
           -
-            dateAdded: null
+            dateAdded: '2026-12-10T22:09:26+00:00'
             elementCondition: null
             type: craft\fieldlayoutelements\HorizontalRule
             uid: f9035c76-b19a-477a-8074-7d3912962639
             userCondition: null
           -
-            dateAdded: null
+            dateAdded: '2026-12-10T22:09:26+00:00'
             editCondition: null
             elementCondition: null
             elementEditCondition: null
@@ -51,6 +51,7 @@ fieldLayouts:
             handle: null
             instructions: null
             label: null
+            oldFieldUid: null
             required: true
             tip: null
             type: craft\fieldlayoutelements\CustomField
@@ -59,7 +60,7 @@ fieldLayouts:
             warning: null
             width: 100
           -
-            dateAdded: null
+            dateAdded: '2026-12-10T22:09:26+00:00'
             editCondition: null
             elementCondition: null
             elementEditCondition: null
@@ -67,6 +68,7 @@ fieldLayouts:
             handle: null
             instructions: null
             label: null
+            oldFieldUid: null
             required: false
             tip: null
             type: craft\fieldlayoutelements\CustomField
@@ -75,7 +77,7 @@ fieldLayouts:
             warning: null
             width: 100
           -
-            dateAdded: null
+            dateAdded: '2026-12-10T22:09:26+00:00'
             editCondition: null
             elementCondition: null
             elementEditCondition: null
@@ -83,6 +85,7 @@ fieldLayouts:
             handle: null
             instructions: null
             label: null
+            oldFieldUid: null
             required: false
             tip: null
             type: craft\fieldlayoutelements\CustomField
@@ -91,7 +94,7 @@ fieldLayouts:
             warning: null
             width: 100
           -
-            dateAdded: null
+            dateAdded: '2026-12-10T22:09:26+00:00'
             editCondition: null
             elementCondition: null
             elementEditCondition: null
@@ -99,10 +102,28 @@ fieldLayouts:
             handle: null
             instructions: null
             label: null
+            oldFieldUid: null
             required: true
             tip: null
             type: craft\fieldlayoutelements\CustomField
             uid: baa6a81c-0cfa-487f-9fd8-372aef6b23a4
+            userCondition: null
+            warning: null
+            width: 100
+          -
+            dateAdded: '2026-12-10T22:10:37+00:00'
+            editCondition: null
+            elementCondition: null
+            elementEditCondition: null
+            fieldUid: 0207184d-e959-44b5-8b8d-cf1f6a162a22
+            handle: null
+            instructions: null
+            label: null
+            oldFieldUid: null
+            required: false
+            tip: null
+            type: craft\fieldlayoutelements\CustomField
+            uid: 7370cafc-fd9c-4d54-9f91-3a8a28189916
             userCondition: null
             warning: null
             width: 100
