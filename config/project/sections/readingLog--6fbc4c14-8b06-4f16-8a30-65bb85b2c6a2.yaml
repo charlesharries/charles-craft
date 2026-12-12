@@ -1,0 +1,18 @@
+defaultPlacement: end
+enableVersioning: false
+entryTypes:
+  -
+    uid: 83a3aeb4-1513-4962-8ac0-0df0a77574fb # Books - Simple
+handle: readingLog
+maxAuthors: 1
+minAuthors: 1
+name: 'Reading Log'
+previewTargets: []
+propagationMethod: all
+siteSettings:
+  6dcb6011-4fe4-4cab-8aa4-2307909c8d66: # Charles Harries
+    enabledByDefault: true
+    hasUrls: false
+    template: null
+    uriFormat: null
+type: channel

@@ -1,6 +1,6 @@
 atproto:
   publicationUri: 'at://did:plc:swxoj3wjlwodcqs5ipmvgnug/site.standard.publication/3mnv7gbn3czno'
-dateModified: 1796421677
+dateModified: 1796941918
 elementSources:
   craft\elements\Entry:
     -
@@ -115,6 +115,7 @@ meta:
     75b63475-a9cc-45aa-b67e-de085416e457: 'Flexible Content - Milestone - Heading' # Flexible Content - Milestone - Heading
     75c64953-510f-4b4b-997c-5e015e3cb084: 'Flexible Content - Milestone - Body' # Flexible Content - Milestone - Body
     75f81d9a-3f3c-4479-9949-7a535abd7e37: Stream # Stream
+    83a3aeb4-1513-4962-8ac0-0df0a77574fb: 'Books - Simple' # Books - Simple
     95d4c83b-f847-4f8c-9a88-4b31430507fd: 'Meta - About the walk - Timings' # Meta - About the walk - Timings
     422bee50-7591-44e2-bf3b-166e98f9029c: 'Bluesky Reply Count' # Bluesky Reply Count
     526bb8da-d5c2-4a46-b9ac-a969de860ce5: Summary # Summary
@@ -145,6 +146,7 @@ meta:
     c1f54edf-7fb1-43d0-af35-bdf0579d236c: Tags # Tags
     c14c9bee-db2a-461e-add7-b0aef0fbd74c: 'Bluesky Text' # Bluesky Text
     c59415d9-dcf6-439b-8d6a-146665a862e6: Local # Local
+    cf946ccc-4c1f-4cb5-a3ac-3ea23c56fdea: 'All Books' # All Books
     d1bf05bc-8e59-4b13-b4bb-50eec8171095: 'Bluesky Author' # Bluesky Author
     d2f95b40-d14e-47c3-a705-54d605e9f1fe: Gender # Gender
     d84dc500-3212-4518-89ad-70a547974d1b: Projects # Projects
